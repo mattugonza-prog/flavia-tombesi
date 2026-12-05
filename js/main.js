@@ -160,6 +160,7 @@ if (listaEspera) {
     const grupos = listaEspera.querySelectorAll('[data-campo-aviso]');
     const nota = listaEspera.querySelector('[data-nota-aviso]');
     const siguiente = listaEspera.querySelector('input[name="_next"]');
+    const autorespuesta = listaEspera.querySelector('input[name="_autoresponse"]');
     const NOTA_WHATSAPP = 'Te escribo por WhatsApp apenas esté disponible.';
     const NOTA_EMAIL = 'Te llega un email de confirmación al anotarte.';
 
@@ -176,6 +177,8 @@ if (listaEspera) {
         });
         nota.textContent = medio === 'WhatsApp' ? NOTA_WHATSAPP : NOTA_EMAIL;
         siguiente.value = `${window.location.origin}${window.location.pathname}?anotado=1&medio=${medio.toLowerCase()}#avisame`;
+        // Sin email no hay a quién mandar la confirmación: no se le pide a FormSubmit
+        if (autorespuesta) autorespuesta.disabled = medio === 'WhatsApp';
     };
 
     listaEspera.addEventListener('change', (evento) => {
