@@ -146,6 +146,46 @@ document.querySelectorAll('[data-formulario-email]').forEach((formulario) => {
     boton.dataset.texto = boton.textContent;
 });
 
+// --- Lista de espera: campos según el medio de aviso ---
+// Se piden solo los datos del medio elegido: los campos ocultos quedan deshabilitados, así no
+// se validan ni se envían. Sin email, FormSubmit no manda la confirmación, por eso la nota y el
+// mensaje final cambian. Sin JavaScript se ven los dos campos y los dos son obligatorios.
+const listaEspera = document.querySelector('[data-campo-aviso]')?.closest('form');
+
+if (listaEspera) {
+    const grupos = listaEspera.querySelectorAll('[data-campo-aviso]');
+    const nota = listaEspera.querySelector('[data-nota-aviso]');
+    const siguiente = listaEspera.querySelector('input[name="_next"]');
+    const NOTA_WHATSAPP = 'Te escribo por WhatsApp apenas esté disponible.';
+    const NOTA_EMAIL = 'Te llega un email de confirmación al anotarte.';
+
+    const aplicarMedio = () => {
+        const medio = listaEspera.querySelector('input[name="aviso"]:checked')?.value || 'WhatsApp';
+        grupos.forEach((grupo) => {
+            const visible = medio === 'Ambos' || grupo.dataset.campoAviso === medio;
+            grupo.hidden = !visible;
+            grupo.classList.toggle('formulario__grupo--ancho', visible && medio !== 'Ambos');
+            grupo.querySelectorAll('input').forEach((campo) => {
+                campo.disabled = !visible;
+            });
+        });
+        nota.textContent = medio === 'WhatsApp' ? NOTA_WHATSAPP : NOTA_EMAIL;
+        siguiente.value = `${window.location.origin}${window.location.pathname}?anotado=1&medio=${medio.toLowerCase()}#avisame`;
+    };
+
+    listaEspera.addEventListener('change', (evento) => {
+        if (evento.target.name === 'aviso') aplicarMedio();
+    });
+    // Al volver con "atrás" el navegador puede restaurar otra opción elegida
+    window.addEventListener('pageshow', aplicarMedio);
+    aplicarMedio();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('anotado') === '1' && (params.get('medio') || '').toLowerCase() === 'whatsapp') {
+        listaEspera.querySelector('[data-exito-texto]').textContent = 'Te aviso por WhatsApp apenas la masterclass esté disponible.';
+    }
+}
+
 // --- Cuenta regresiva de la masterclass ---
 // Se activa al completar data-fecha (formato ISO, ej: 2026-12-01T19:00:00-03:00)
 const cuenta = document.querySelector('[data-cuenta-regresiva]');

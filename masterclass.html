@@ -104,14 +104,6 @@
                                 <label for="nombre">Nombre</label>
                                 <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="¿Cómo te llamás?" required>
                             </div>
-                            <div class="formulario__grupo">
-                                <label for="email">Email</label>
-                                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@email.com" required>
-                            </div>
-                            <div class="formulario__grupo">
-                                <label for="telefono">WhatsApp</label>
-                                <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="Ej: 351 123-4567" pattern="[0-9+\(\)\s\-]{8,20}" title="Ingresá tu número con código de área, por ejemplo 351 123-4567" required>
-                            </div>
                             <fieldset class="formulario__grupo formulario__grupo--ancho">
                                 <legend>¿Cómo preferís que te avise?</legend>
                                 <div class="formulario__opciones">
@@ -120,17 +112,26 @@
                                     <label><input type="radio" name="aviso" value="Ambos"><span>Ambos</span></label>
                                 </div>
                             </fieldset>
+                            <!-- Con JS se muestran y se piden solo los campos del medio elegido (main.js) -->
+                            <div class="formulario__grupo" data-campo-aviso="WhatsApp">
+                                <label for="telefono">WhatsApp</label>
+                                <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="Ej: 351 123-4567" pattern="[0-9+\(\)\s\-]{8,20}" title="Ingresá tu número con código de área, por ejemplo 351 123-4567" required>
+                            </div>
+                            <div class="formulario__grupo" data-campo-aviso="Email">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="tu@email.com" required>
+                            </div>
                         </div>
 
                         <button type="submit" class="boton boton--primario boton--bloque">Anotarme</button>
-                        <p class="formulario__nota">Te llega un email de confirmación al anotarte.</p>
+                        <p class="formulario__nota" data-nota-aviso>Te llega un email de confirmación al anotarte.</p>
                         <p class="formulario__privacidad">Al enviar el formulario aceptás la <a href="/privacidad">política de privacidad</a>. Tus datos solo se usan para avisarte sobre la masterclass.</p>
                     </div>
 
                     <div class="formulario__exito" role="status" tabindex="-1" hidden>
                         <span class="manuscrita">¡gracias!</span>
                         <h2>Ya estás en la lista</h2>
-                        <p>Te aviso apenas la masterclass esté disponible. Te mandé un email de confirmación; si no lo ves, revisá la carpeta de spam.</p>
+                        <p data-exito-texto>Te aviso apenas la masterclass esté disponible. Te mandé un email de confirmación; si no lo ves, revisá la carpeta de spam.</p>
                         <a class="boton boton--secundario" href="/libros">Mientras tanto, mirá mis libros</a>
                     </div>
                 </form>
