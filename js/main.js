@@ -60,9 +60,12 @@ const ORIGENES = {
     charla: { saludo: '¡Hola Flavia! Te escuché en una charla y quiero hacerte una consulta.', opcion: 'Una charla o taller' },
 };
 
+// hasOwnProperty y no Object.hasOwn: este archivo tiene que andar en Safari 12 (ver tests/compatibilidad)
+const esOrigen = (valor) => Object.prototype.hasOwnProperty.call(ORIGENES, valor);
+
 const origen = (() => {
     const deLaUrl = (new URLSearchParams(window.location.search).get('origen') || '').trim().toLowerCase();
-    if (Object.hasOwn(ORIGENES, deLaUrl)) {
+    if (esOrigen(deLaUrl)) {
         try {
             sessionStorage.setItem('origen', deLaUrl);
         } catch {
@@ -72,7 +75,7 @@ const origen = (() => {
     }
     try {
         const guardado = sessionStorage.getItem('origen');
-        return Object.hasOwn(ORIGENES, guardado) ? guardado : null;
+        return esOrigen(guardado) ? guardado : null;
     } catch {
         return null;
     }
@@ -150,7 +153,8 @@ document.querySelectorAll('[data-formulario-email]').forEach((formulario) => {
 // Se piden solo los datos del medio elegido: los campos ocultos quedan deshabilitados, así no
 // se validan ni se envían. Sin email, FormSubmit no manda la confirmación, por eso la nota y el
 // mensaje final cambian. Sin JavaScript se ven los dos campos y los dos son obligatorios.
-const listaEspera = document.querySelector('[data-campo-aviso]')?.closest('form');
+const campoAviso = document.querySelector('[data-campo-aviso]');
+const listaEspera = campoAviso && campoAviso.closest('form');
 
 if (listaEspera) {
     const grupos = listaEspera.querySelectorAll('[data-campo-aviso]');
@@ -160,7 +164,8 @@ if (listaEspera) {
     const NOTA_EMAIL = 'Te llega un email de confirmación al anotarte.';
 
     const aplicarMedio = () => {
-        const medio = listaEspera.querySelector('input[name="aviso"]:checked')?.value || 'WhatsApp';
+        const elegido = listaEspera.querySelector('input[name="aviso"]:checked');
+        const medio = elegido ? elegido.value : 'WhatsApp';
         grupos.forEach((grupo) => {
             const visible = medio === 'Ambos' || grupo.dataset.campoAviso === medio;
             grupo.hidden = !visible;
@@ -350,7 +355,7 @@ if (franjaInstagram) {
         .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject(new Error(`HTTP ${respuesta.status}`))))
         .then(({ posts }) => {
             if (!Array.isArray(posts) || posts.length === 0) return;
-            grilla.replaceChildren(...posts.map(cuadro));
+            grilla.append(...posts.map(cuadro));
             franjaInstagram.hidden = false;
         })
         .catch(() => {
