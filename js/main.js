@@ -324,6 +324,7 @@ if (franjaInstagram) {
 
     const cuadro = (posteo) => {
         const esVideo = posteo.tipo === 'video';
+        const item = document.createElement('li');
         const enlace = document.createElement('a');
         enlace.className = esVideo ? 'instagram__posteo instagram__posteo--video' : 'instagram__posteo';
         enlace.setAttribute('href', posteo.url);
@@ -342,11 +343,15 @@ if (franjaInstagram) {
             imagen.setAttribute('sizes', '(min-width: 1024px) 180px, 33vw');
             imagen.setAttribute('srcset', posteo.srcset);
         }
+        // Si la imagen no carga (posteo borrado, Behold caído) se saca el cuadro; sin cuadros, la franja
+        imagen.addEventListener('error', () => {
+            item.remove();
+            if (grilla.children.length === 0) franjaInstagram.hidden = true;
+        }, { once: true });
         imagen.setAttribute('src', posteo.imagen);
 
         enlace.append(imagen);
         if (esVideo) enlace.append(iconoPlay());
-        const item = document.createElement('li');
         item.append(enlace);
         return item;
     };
