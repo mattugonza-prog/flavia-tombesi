@@ -49,11 +49,50 @@ document.querySelectorAll('[data-anio]').forEach((elemento) => {
     elemento.textContent = new Date().getFullYear();
 });
 
-// --- Reserva de consulta → mensaje de WhatsApp ---
+// --- Origen de la visita ---
+// Los enlaces con ?origen=instagram o ?origen=charla (bio de Instagram, QR de las charlas)
+// cambian el saludo de WhatsApp y marcan "¿Cómo me conociste?" en Consultas. El origen se
+// guarda en sessionStorage, que se borra al cerrar la pestaña. Los valores desconocidos se ignoran.
 const WHATSAPP = '5493512068745';
+const SALUDO_WEB = '¡Hola Flavia! Vi tu web y quiero hacerte una consulta.';
+const ORIGENES = {
+    instagram: { saludo: '¡Hola Flavia! Te encontré por Instagram y quiero hacerte una consulta.', opcion: 'Instagram' },
+    charla: { saludo: '¡Hola Flavia! Te escuché en una charla y quiero hacerte una consulta.', opcion: 'Una charla o taller' },
+};
+
+const origen = (() => {
+    const deLaUrl = (new URLSearchParams(window.location.search).get('origen') || '').trim().toLowerCase();
+    if (Object.hasOwn(ORIGENES, deLaUrl)) {
+        try {
+            sessionStorage.setItem('origen', deLaUrl);
+        } catch {
+            // Sin sessionStorage (bloqueado por el navegador) vale solo para esta página
+        }
+        return deLaUrl;
+    }
+    try {
+        const guardado = sessionStorage.getItem('origen');
+        return Object.hasOwn(ORIGENES, guardado) ? guardado : null;
+    } catch {
+        return null;
+    }
+})();
+
+const saludo = origen ? ORIGENES[origen].saludo : SALUDO_WEB;
+document.querySelectorAll('[data-whatsapp-saludo]').forEach((enlace) => {
+    enlace.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(saludo)}`;
+});
+
+// --- Reserva de consulta → mensaje de WhatsApp ---
 const reserva = document.querySelector('[data-formulario-whatsapp]');
 
 if (reserva) {
+    // Si la persona llegó desde Instagram o una charla, queda marcado (puede cambiarlo)
+    if (origen && !reserva.querySelector('input[name="conocio"]:checked')) {
+        const opcion = reserva.querySelector(`input[name="conocio"][value="${ORIGENES[origen].opcion}"]`);
+        if (opcion) opcion.checked = true;
+    }
+
     reserva.addEventListener('submit', (evento) => {
         evento.preventDefault();
         if (!reserva.reportValidity()) return;
@@ -65,6 +104,7 @@ if (reserva) {
             `Nombre: ${datos.get('nombre').trim()}`,
             `Tema: ${datos.get('tema')}`,
             datos.get('horario') ? `Horario preferido: ${datos.get('horario')}` : null,
+            datos.get('conocio') ? `Te conocí por: ${datos.get('conocio')}` : null,
             datos.get('mensaje').trim() ? `Mensaje: ${datos.get('mensaje').trim()}` : null,
         ].filter((linea) => linea !== null);
 
