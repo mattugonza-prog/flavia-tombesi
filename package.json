@@ -2,12 +2,14 @@
   "name": "flavia-tombesi",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Sitio de Flavia Tombesi · Crianza y Mentalidad: consultas online, libros y masterclass.",
   "scripts": {
     "dev": "npm run build && serve dist",
     "build": "sass sass/estilos.scss css/estilos.css --style=compressed --no-source-map && node scripts/build.mjs",
     "sass": "sass sass/estilos.scss css/estilos.css --style=compressed",
-    "sass:watch": "sass --watch sass/estilos.scss css/estilos.css"
+    "sass:watch": "sass --watch sass/estilos.scss css/estilos.css",
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
     "sass": "^1.80.0",
