@@ -8,10 +8,10 @@ publicado en Cloudflare Pages.
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Presentación, dos ejes (mentalidad y crianza), cómo es una consulta, quién soy |
+| `/` | Presentación, dos ejes (mentalidad y crianza), cómo es una consulta, quién soy, últimos posteos de Instagram |
 | `/consultas` | Detalle de la consulta, para quién es, formulario que arma el mensaje de WhatsApp y preguntas frecuentes |
 | `/libros` | Catálogo de ebooks con compra por Mercado Pago |
-| `/masterclass` | Cuenta regresiva, lista de espera (FormSubmit) y compra por Mercado Pago cuando esté disponible |
+| `/masterclass` | Cuenta regresiva, lista de espera (FormSubmit, pide solo el medio de aviso elegido) y compra por Mercado Pago cuando esté disponible |
 | `/gracias` | Confirma el pago y entrega el ebook o la masterclass |
 | `/privacidad` | Política de privacidad |
 
@@ -22,6 +22,7 @@ npm install
 npm run sass:watch   # recompila css/estilos.css al guardar
 npm run dev          # arma dist/ y lo sirve localmente (sin las funciones de compra)
 npm run build        # compila el CSS y arma dist/ con solo los archivos públicos
+npm test             # pruebas de las funciones (node --test)
 npx wrangler pages dev dist   # sirve dist/ con las funciones de compra (requiere .dev.vars)
 ```
 
@@ -41,8 +42,53 @@ Configuración del proyecto en Cloudflare Pages:
 - `_headers` define caché y cabeceras de seguridad; `_redirects`, las redirecciones.
   Pages resuelve solo las URLs limpias (`/consultas`) y la página `404.html`.
 - La dirección provisoria es `https://flavia-tombesi.pages.dev`. Al contratar el dominio,
-  reemplazarla en los `<head>` de las páginas, `sitemap.xml`, `robots.txt` y el campo
-  `_next` del formulario de `masterclass.html`.
+  reemplazarla en los `<head>` de las páginas, `sitemap.xml`, `robots.txt` y el valor de
+  respaldo de `_next` en `masterclass.html` (con JavaScript, el formulario ya usa el dominio
+  actual; el del HTML solo se usa sin JavaScript).
+
+## Instagram (Behold)
+
+El inicio muestra los últimos 6 posteos de Instagram entre la masterclass y el "¿empezamos?".
+Los trae [Behold](https://behold.so) (plan gratis) con un feed JSON.
+
+**Alta (una sola vez):**
+1. Flavia: la cuenta de Instagram tiene que ser profesional (creador o empresa).
+2. Crear una cuenta en Behold, conectar Instagram y crear un feed **JSON** de 6 posteos.
+3. Copiar la dirección del feed (`https://feeds.behold.so/…`) y cargarla en Cloudflare como
+   secreto `BEHOLD_FEED_URL` (*Settings → Variables and Secrets*), en Production y en Preview.
+4. Volver a publicar (*Retry deployment*). El KV `ACCESOS` ya existe: es el de las compras.
+
+**Cómo funciona:** `/api/instagram` (`functions/api/instagram.js`) guarda una copia del feed en
+el KV por 6 horas, así Behold recibe unas 120 consultas por mes (el plan gratis permite 1.200 y
+se pausa al pasarlas). Si Behold falla, se muestra la última copia; sin posteos la sección no
+aparece, y sin `BEHOLD_FEED_URL` queda apagada. Un posteo nuevo puede tardar hasta un día en
+aparecer: Behold actualiza el feed una vez por día en el plan gratis, más las 6 horas de la copia.
+
+**Para revisarla:** abrir `/api/instagram`. Tiene que devolver `{"posts":[…]}` con hasta 6
+posteos. Si devuelve `{"posts":[]}`, revisar la variable y los registros de la función en
+Cloudflare (los mensajes empiezan con "Instagram:").
+
+## Estadísticas (Cloudflare Web Analytics)
+
+Se activa en Cloudflare: *Workers & Pages → el proyecto → Metrics → Web Analytics → Enable*.
+El contador se agrega solo en la publicación siguiente. No usa cookies ni datos personales
+(está explicado en `/privacidad`). En las vistas previas puede aparecer un error de consola del
+contador: es esperable. No ve lo que pasa en WhatsApp; para eso están los enlaces con origen.
+
+## Enlaces con origen
+
+Para saber de dónde llegan las consultas, compartir la web con `?origen=`:
+
+| Enlace | Dónde usarlo | Saludo de WhatsApp |
+|---|---|---|
+| `https://flavia-tombesi.pages.dev/?origen=instagram` | Bio de Instagram | "Te encontré por Instagram…" |
+| `https://flavia-tombesi.pages.dev/?origen=charla` | QR de las charlas y talleres | "Te escuché en una charla…" |
+
+Sin origen el saludo es "Vi tu web…". El origen se recuerda mientras la pestaña esté abierta
+(`sessionStorage`); en Consultas marca "¿Cómo me conociste?" y el mensaje suma
+"Te conocí por: …". Con el dominio definitivo, actualizar estos enlaces en la bio y en el QR.
+Para sumar un origen: agregarlo en `ORIGENES` de `js/main.js` y, si hace falta, como opción de
+"¿Cómo me conociste?" en `consultas.html`.
 
 ## Venta de ebooks y masterclass (Mercado Pago)
 
@@ -88,7 +134,7 @@ Localmente, crear un archivo `.dev.vars` (ignorado por Git) con `MP_ACCESS_TOKEN
   pestaña **Productivas** → copiar el **Access Token** (no la Public Key) → reemplazarlo en
   Cloudflare (*Settings → Variables and Secrets*, entorno Production) → *Retry deployment*.
 - Con el dominio, actualizar además la dirección en los `<head>`, `sitemap.xml`, `robots.txt` y el
-  campo `_next` de `masterclass.html`.
+  valor de respaldo de `_next` en `masterclass.html`.
 - En el bucket queda `ebooks/libro-1.pdf` de prueba: reemplazarlo por el libro real.
 
 ### Próxima etapa: integración con HubSpot (CRM gratuito)
