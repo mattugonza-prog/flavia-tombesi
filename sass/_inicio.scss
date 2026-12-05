@@ -445,3 +445,68 @@
         color: $lavanda;
     }
 }
+
+// --- Últimos posteos de Instagram (se muestra solo si /api/instagram trae posteos) ---
+.instagram {
+    padding-block: $seccion;
+
+    &__usuario {
+        display: block;
+        margin-bottom: 0.75rem;
+        color: $lavanda-oscuro;
+        font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+        line-height: 1;
+    }
+
+    &__grilla {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+
+        @include desde($bp-desktop) {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+    }
+
+    &__posteo {
+        position: relative;
+        display: block;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: $radio;
+        background-color: $fondo-alt;
+        box-shadow: $sombra-sm;
+        @include foco;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s $ease-out;
+        }
+
+        @include hover {
+            img {
+                transform: scale(1.04);
+            }
+        }
+    }
+
+    // Play blanco sobre un círculo oscuro, arriba a la derecha
+    &__icono {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 2rem;
+        height: 2rem;
+        padding: 0.4rem;
+        border-radius: 50%;
+        background-color: rgba($tinta, 0.55);
+        color: $blanco;
+    }
+
+    &__accion {
+        margin-top: clamp(2rem, 4vw, 2.5rem);
+        text-align: center;
+    }
+}

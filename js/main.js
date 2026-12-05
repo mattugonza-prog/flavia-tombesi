@@ -215,3 +215,65 @@ if (compra) {
 
     verificar();
 }
+
+// --- Últimos posteos de Instagram ---
+// /api/instagram devuelve hasta 6 posteos del feed de Behold. Sin posteos, o si algo falla,
+// la franja queda oculta. Todo se arma con el DOM: el texto de los posteos nunca es HTML.
+const franjaInstagram = document.querySelector('[data-instagram]');
+
+if (franjaInstagram) {
+    const grilla = franjaInstagram.querySelector('[data-instagram-grilla]');
+    const SVG = 'http://www.w3.org/2000/svg';
+
+    const iconoPlay = () => {
+        const icono = document.createElementNS(SVG, 'svg');
+        icono.setAttribute('class', 'instagram__icono');
+        icono.setAttribute('viewBox', '0 0 24 24');
+        icono.setAttribute('aria-hidden', 'true');
+        const triangulo = document.createElementNS(SVG, 'path');
+        triangulo.setAttribute('d', 'M8 5v14l11-7z');
+        triangulo.setAttribute('fill', 'currentColor');
+        icono.append(triangulo);
+        return icono;
+    };
+
+    const cuadro = (posteo) => {
+        const esVideo = posteo.tipo === 'video';
+        const enlace = document.createElement('a');
+        enlace.className = esVideo ? 'instagram__posteo instagram__posteo--video' : 'instagram__posteo';
+        enlace.setAttribute('href', posteo.url);
+        enlace.setAttribute('target', '_blank');
+        enlace.setAttribute('rel', 'noopener');
+
+        // loading va antes que src para que el navegador no la pida enseguida
+        const imagen = document.createElement('img');
+        imagen.setAttribute('loading', 'lazy');
+        imagen.setAttribute('decoding', 'async');
+        imagen.setAttribute('width', '400');
+        imagen.setAttribute('height', '400');
+        imagen.setAttribute('alt', esVideo ? `Video: ${posteo.texto}` : posteo.texto);
+        if (posteo.color) imagen.style.backgroundColor = `rgb(${posteo.color})`;
+        if (posteo.srcset) {
+            imagen.setAttribute('sizes', '(min-width: 1024px) 180px, 33vw');
+            imagen.setAttribute('srcset', posteo.srcset);
+        }
+        imagen.setAttribute('src', posteo.imagen);
+
+        enlace.append(imagen);
+        if (esVideo) enlace.append(iconoPlay());
+        const item = document.createElement('li');
+        item.append(enlace);
+        return item;
+    };
+
+    fetch('/api/instagram')
+        .then((respuesta) => (respuesta.ok ? respuesta.json() : Promise.reject(new Error(`HTTP ${respuesta.status}`))))
+        .then(({ posts }) => {
+            if (!Array.isArray(posts) || posts.length === 0) return;
+            grilla.replaceChildren(...posts.map(cuadro));
+            franjaInstagram.hidden = false;
+        })
+        .catch(() => {
+            // La franja es un extra: si no hay posteos, el inicio sigue igual
+        });
+}
