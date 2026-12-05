@@ -190,6 +190,35 @@ test('obtenerPosteos: ignora una copia dañada', async () => {
     assert.equal(resultado.fuente, 'behold');
 });
 
+const MINUTO = 60_000;
+
+test('obtenerPosteos: después de un intento fallido espera una hora para volver a pedir', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const kv = kvFalso({ guardado: AHORA - 7 * HORA, posts: COPIA_VIEJA });
+    const env = { BEHOLD_FEED_URL: URL_FEED, ACCESOS: kv };
+    const caido = espia(new Error('sin conexión'));
+
+    assert.deepEqual(await obtenerPosteos({ env, ahora: AHORA, pedir: caido }), { posts: COPIA_VIEJA, fuente: 'respaldo' });
+    assert.deepEqual(await obtenerPosteos({ env, ahora: AHORA + 30 * MINUTO, pedir: caido }), { posts: COPIA_VIEJA, fuente: 'respaldo' });
+    assert.equal(caido.llamadas.length, 1, 'dentro de la hora no vuelve a pedir');
+
+    const repuesto = espia(respuestaJson(feed));
+    const resultado = await obtenerPosteos({ env, ahora: AHORA + 61 * MINUTO, pedir: repuesto });
+    assert.equal(resultado.fuente, 'behold', 'pasada la hora vuelve a pedir');
+    assert.equal(repuesto.llamadas.length, 1);
+    assert.equal(copiaGuardada(kv).guardado, AHORA + 61 * MINUTO);
+});
+
+test('obtenerPosteos: sin copia, un feed vacío también espera una hora', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const env = { BEHOLD_FEED_URL: URL_FEED, ACCESOS: kvFalso() };
+    const pedir = espia(respuestaJson({ ...feed, posts: [] }));
+
+    assert.deepEqual(await obtenerPosteos({ env, ahora: AHORA, pedir }), { posts: [], fuente: 'sin-datos' });
+    assert.deepEqual(await obtenerPosteos({ env, ahora: AHORA + 10 * MINUTO, pedir }), { posts: [], fuente: 'sin-datos' });
+    assert.equal(pedir.llamadas.length, 1);
+});
+
 test('GET /api/instagram: caché pública con posteos', async () => {
     const env = { BEHOLD_FEED_URL: URL_FEED, ACCESOS: kvFalso({ guardado: Date.now(), posts: [P1] }) };
     const respuesta = await onRequestGet({ env });

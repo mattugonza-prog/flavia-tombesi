@@ -60,7 +60,8 @@ Los trae [Behold](https://behold.so) (plan gratis) con un feed JSON.
 
 **Cómo funciona:** `/api/instagram` (`functions/api/instagram.js`) guarda una copia del feed en
 el KV por 6 horas, así Behold recibe unas 120 consultas por mes (el plan gratis permite 1.200 y
-se pausa al pasarlas). Si Behold falla, se muestra la última copia; sin posteos la sección no
+se pausa al pasarlas). Si Behold falla, se muestra la última copia y no se vuelve a intentar por una hora
+(así una falla larga no agota las vistas); sin posteos la sección no
 aparece, y sin `BEHOLD_FEED_URL` queda apagada. Un posteo nuevo puede tardar hasta un día en
 aparecer: Behold actualiza el feed una vez por día en el plan gratis, más las 6 horas de la copia.
 
